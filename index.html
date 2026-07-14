@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зачем вам итальянский? — квиз школы Sergio Falcone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#0E4B3F;      /* глубокий зелёный, как винтажная Vespa */
+    --crema:#FFF8EA;      /* сливочная карточка */
+    --campari:#E0452C;    /* акцент — красный Campari */
+    --aperol:#F2A03D;     /* тёплый оранжевый */
+    --inchiostro:#22221E; /* почти чёрный текст */
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Golos Text',sans-serif;
+    background:var(--verde);
+    background-image:radial-gradient(circle at 15% 20%, rgba(242,160,61,.12), transparent 40%),
+                     radial-gradient(circle at 85% 80%, rgba(224,69,44,.10), transparent 45%);
+    color:var(--inchiostro);
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;
+  }
+  .card{
+    background:var(--crema);
+    width:100%;max-width:560px;
+    border-radius:var(--radius);
+    padding:36px 28px 32px;
+    box-shadow:0 18px 50px rgba(0,0,0,.30);
+    position:relative;overflow:hidden;
+  }
+  /* тонкая триколор-полоска сверху карточки */
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,#0E4B3F 33%,#FFF8EA 33% 66%,#E0452C 66%);
+  }
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--campari);font-weight:700;margin-bottom:10px;
+  }
+  h1,h2{font-family:'Unbounded',sans-serif;line-height:1.15}
+  h1{font-size:clamp(24px,5vw,32px);font-weight:800;margin-bottom:14px}
+  h2{font-size:clamp(19px,4vw,24px);font-weight:800;margin-bottom:18px}
+  p.lead{font-size:16px;line-height:1.55;color:#4a463d;margin-bottom:26px}
+
+  .btn{
+    display:inline-block;width:100%;
+    font-family:'Unbounded',sans-serif;font-weight:800;font-size:16px;
+    background:var(--campari);color:#fff;border:none;cursor:pointer;
+    padding:16px 22px;border-radius:14px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(224,69,44,.35)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid var(--aperol);outline-offset:2px}
+
+  /* прогресс — чашки эспрессо */
+  .progress{display:flex;gap:8px;margin-bottom:22px;font-size:20px;user-select:none}
+  .progress span{opacity:.25;transition:opacity .2s}
+  .progress span.done{opacity:1}
+
+  .answers{display:flex;flex-direction:column;gap:12px}
+  .answer{
+    display:flex;align-items:center;gap:12px;
+    background:#fff;border:2px solid #e8e0cf;border-radius:14px;
+    padding:14px 16px;font-size:15.5px;line-height:1.4;
+    cursor:pointer;text-align:left;width:100%;
+    font-family:'Golos Text',sans-serif;color:var(--inchiostro);
+    transition:border-color .12s, transform .12s, background .12s;
+  }
+  .answer:hover{border-color:var(--aperol);transform:translateX(4px);background:#fffdf6}
+  .answer:focus-visible{outline:3px solid var(--aperol);outline-offset:2px}
+  .answer .emoji{font-size:22px;flex-shrink:0}
+
+  /* результат */
+  .stamp{
+    position:absolute;top:22px;right:-8px;
+    font-family:'Unbounded',sans-serif;font-weight:800;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;
+    color:var(--campari);border:2.5px solid var(--campari);
+    padding:6px 12px;border-radius:8px;transform:rotate(8deg);
+    background:rgba(255,255,255,.7);
+  }
+  .result-emoji{font-size:52px;margin-bottom:10px}
+  .result-tag{font-size:15px;color:#4a463d;line-height:1.55;margin-bottom:18px}
+  .result-list{list-style:none;margin-bottom:24px}
+  .result-list li{
+    padding:9px 0 9px 30px;position:relative;font-size:15px;line-height:1.45;
+    border-bottom:1px dashed #e0d7c2;
+  }
+  .result-list li:last-child{border-bottom:none}
+  .result-list li::before{content:"🍋";position:absolute;left:0;top:8px;font-size:16px}
+
+  .form-block{background:#fff;border-radius:16px;padding:20px;border:2px solid #e8e0cf}
+  .form-block label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+  .form-block input{
+    width:100%;padding:13px 14px;font-size:15px;font-family:'Golos Text',sans-serif;
+    border:2px solid #e0d7c2;border-radius:10px;margin-bottom:14px;background:#fffdf6;
+  }
+  .form-block input:focus{outline:none;border-color:var(--aperol)}
+  .hint{font-size:12.5px;color:#8a8271;margin-top:10px;text-align:center;line-height:1.4}
+  .restart{
+    background:none;border:none;cursor:pointer;display:block;margin:18px auto 0;
+    font-family:'Golos Text',sans-serif;font-size:13.5px;color:#8a8271;text-decoration:underline;
+  }
+  .success{text-align:center;padding:20px 0}
+  .success .result-emoji{font-size:60px}
+  .hidden{display:none}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .fade{animation:none}
+    .answer:hover,.btn:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+
+  <!-- ЭКРАН 1: старт -->
+  <div id="screen-start" class="fade">
+    <div class="eyebrow">Квиз · 6 вопросов · 1 минута</div>
+    <h1>Зачем вам итальянский?<br>Если честно 😏</h1>
+    <p class="lead">Ответьте на 6 несерьёзных вопросов — и мы серьёзно подберём курс, который подходит именно вам. Без скучных тестов на времена глаголов, обещаем.</p>
+    <button class="btn" onclick="startQuiz()">Поехали! 🛵</button>
+  </div>
+
+  <!-- ЭКРАН 2: вопросы -->
+  <div id="screen-quiz" class="hidden">
+    <div class="progress" id="progress" aria-label="Прогресс"></div>
+    <h2 id="q-title"></h2>
+    <div class="answers" id="q-answers"></div>
+  </div>
+
+  <!-- ЭКРАН 3: результат -->
+  <div id="screen-result" class="hidden">
+    <div class="stamp">Consigliato ✓</div>
+    <div class="result-emoji" id="r-emoji"></div>
+    <div class="eyebrow">Ваш курс</div>
+    <h2 id="r-name"></h2>
+    <p class="result-tag" id="r-tag"></p>
+    <ul class="result-list" id="r-list"></ul>
+
+    <div class="form-block">
+      <label for="f-name">Как вас зовут?</label>
+      <input id="f-name" type="text" placeholder="Например, Анна" autocomplete="name">
+      <label for="f-contact">Телефон или Telegram</label>
+      <input id="f-contact" type="text" placeholder="+39 ... или @username" autocomplete="tel">
+      <button class="btn" onclick="submitLead()">Хочу на бесплатный пробный урок 🇮🇹</button>
+      <p class="hint">Никакого спама. Напишем один раз — договориться об удобном времени.</p>
+    </div>
+    <button class="restart" onclick="restart()">Пройти квиз заново</button>
+  </div>
+
+  <!-- ЭКРАН 4: спасибо -->
+  <div id="screen-success" class="hidden">
+    <div class="success">
+      <div class="result-emoji">🥂</div>
+      <h2>Perfetto! Заявка улетела</h2>
+      <p class="lead" style="margin-top:12px">Мы свяжемся с вами в ближайшее время и подберём удобное время для пробного урока. А пока можете потренироваться говорить «чао» с итальянским акцентом 😄</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   СЕГМЕНТЫ: bride | migrant | exam | patente | soul
+------------------------------------------------------------------- */
+
+const QUESTIONS = [
+  {
+    title: "Зачем вам итальянский, если совсем честно?",
+    answers: [
+      {e:"❤️", t:"Любовь! У меня итальянец. Или скоро будет", s:"bride"},
+      {e:"🤯", t:"Я уже в Италии и половину не понимаю", s:"migrant"},
+      {e:"🎓", t:"Нужен сертификат — вуз или документы", s:"exam"},
+      {e:"🚗", t:"Хочу итальянские водительские права", s:"patente"},
+      {e:"🍝", t:"Просто кайфую от Италии, хочу глубже", s:"soul"},
+    ]
+  },
+  {
+    title: "Ваш худший кошмар:",
+    answers: [
+      {e:"👵", t:"Знакомство с его мамой — а я молчу и улыбаюсь", s:"bride"},
+      {e:"✉️", t:"Письмо из банка на 4 страницы. Понятно только имя", s:"migrant"},
+      {e:"⏳", t:"Провалить экзамен, когда на кону виза или вуз", s:"exam"},
+      {e:"🚦", t:"Вопрос в quiz, где все три слова незнакомые", s:"patente"},
+      {e:"📚", t:"Скучный учебник и «сделайте упражнение 47»", s:"soul"},
+    ]
+  },
+  {
+    title: "Заговорили по-итальянски. Что сделаете первым делом?",
+    answers: [
+      {e:"😏", t:"Скажу ему всё, что думаю. Красиво и с интонацией", s:"bride"},
+      {e:"📞", t:"Позвоню в коммунальные службы и всё сама решу", s:"migrant"},
+      {e:"📝", t:"Пойду и сдам этот экзамен наконец", s:"exam"},
+      {e:"🪪", t:"Запишусь на теорию в автошколе", s:"patente"},
+      {e:"🍹", t:"Закажу аперитив и разговорю бармена", s:"soul"},
+    ]
+  },
+  {
+    title: "А дедлайн есть?",
+    answers: [
+      {e:"💍", t:"Встреча / переезд к нему — не за горами", s:"bride"},
+      {e:"🔥", t:"Дедлайн был вчера. Жизнь в Италии не ждёт", s:"migrant"},
+      {e:"📅", t:"Да: дата экзамена или подачи документов", s:"exam"},
+      {e:"🏁", t:"Да, запись на экзамен в автошколе", s:"patente"},
+      {e:"🌊", t:"Никаких дедлайнов. Я тут за удовольствием", s:"soul"},
+    ]
+  },
+  {
+    title: "Ваши отношения с Италией сейчас — это…",
+    answers: [
+      {e:"💌", t:"Роман на расстоянии: он там, я пока тут", s:"bride"},
+      {e:"🏠", t:"Живу здесь, но Италия говорит загадками", s:"migrant"},
+      {e:"🎒", t:"Скоро перееду учиться или жить — нужен уровень", s:"exam"},
+      {e:"🛣️", t:"Живу или переезжаю — и без машины никак", s:"patente"},
+      {e:"🎬", t:"Любовь на расстоянии: кино, музыка, отпуск", s:"soul"},
+    ]
+  },
+  {
+    title: "Какую фразу хотите понимать без словаря?",
+    answers: [
+      {e:"😍", t:"«Ti amo, tesoro»", s:"bride"},
+      {e:"📄", t:"«Il suo documento è pronto»", s:"migrant"},
+      {e:"🏆", t:"«Ha superato l’esame. Complimenti!»", s:"exam"},
+      {e:"⚠️", t:"«Dare la precedenza»", s:"patente"},
+      {e:"🎵", t:"«Azzurro, il pomeriggio è troppo azzurro…»", s:"soul"},
+    ]
+  },
+];
+
+const RESULTS = {
+  bride: {
+    emoji:"❤️",
+    name:"«Amore без переводчика»",
+    tag:"Итальянский для тех, у кого роман с итальянцем — или серьёзные планы на него. Говорите с ним сами, а не через Google Translate.",
+    list:[
+      "Живые диалоги для свиданий, звонков и переписки",
+      "Лексика отношений: от комплиментов до «кто забыл вино»",
+      "Как очаровать итальянскую маму с первой фразы",
+    ]
+  },
+  migrant: {
+    emoji:"🏠",
+    name:"«Выжить в Италии»",
+    tag:"Итальянский для реальной жизни: почта, врачи, банк и questura — без паники и валерьянки.",
+    list:[
+      "Разбор реальных документов: письма, bollette, договоры",
+      "Бытовой язык: магазин, врач, школа детей, соседи",
+      "Понимание новостей, кино и живой уличной речи",
+    ]
+  },
+  exam: {
+    emoji:"🎓",
+    name:"«Миссия B1–B2»",
+    tag:"Подготовка к языковым экзаменам CILS / CELI: нужный уровень к нужной дате — для документов или поступления в вуз.",
+    list:[
+      "Диагностика уровня и честный план до цели",
+      "Тренировка каждого блока экзамена + пробники",
+      "Идёте на экзамен спокойно — и сдаёте с первого раза",
+    ]
+  },
+  patente: {
+    emoji:"🚗",
+    name:"«Patente без паники»",
+    tag:"Итальянский для автошколы: вся терминология quiz простым языком, чтобы сдать теорию с первого раза.",
+    list:[
+      "Вся лексика экзамена: знаки, манёвры, штрафы",
+      "Разбор «ловушек» в формулировках вопросов",
+      "Мнемоника и юмор вместо зубрёжки и слёз",
+    ]
+  },
+  soul: {
+    emoji:"🍹",
+    name:"«Аперитив с итальянским»",
+    tag:"Лёгкий курс для путешественников, киноманов и влюблённых в Италию. Без учебников, дедлайнов и чувства вины.",
+    list:[
+      "Итальянский через кино, песни и истории",
+      "Разговорный клуб «по душам» — о жизни и культуре",
+      "Лексика путешественника: траттории, рынки, болтовня",
+    ]
+  },
+};
+
+let current = 0;
+const scores = {bride:0, migrant:0, exam:0, patente:0, soul:0};
+let finalSegment = null;
+
+function show(id){
+  ["screen-start","screen-quiz","screen-result","screen-success"].forEach(s=>{
+    const el = document.getElementById(s);
+    el.classList.toggle("hidden", s!==id);
+    if(s===id){ el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); }
+  });
+}
+
+function startQuiz(){
+  current = 0;
+  Object.keys(scores).forEach(k=>scores[k]=0);
+  renderQuestion();
+  show("screen-quiz");
+}
+
+function renderQuestion(){
+  const q = QUESTIONS[current];
+  document.getElementById("q-title").textContent = q.title;
+
+  const prog = document.getElementById("progress");
+  prog.innerHTML = QUESTIONS.map((_,i)=>
+    `<span class="${i<=current?"done":""}">☕</span>`).join("");
+
+  const box = document.getElementById("q-answers");
+  box.innerHTML = "";
+  q.answers.forEach(a=>{
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.innerHTML = `<span class="emoji">${a.e}</span><span>${a.t}</span>`;
+    btn.onclick = ()=>pick(a.s);
+    box.appendChild(btn);
+  });
+}
+
+function pick(segment){
+  scores[segment]++;
+  current++;
+  if(current < QUESTIONS.length){
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult(){
+  finalSegment = Object.keys(scores).reduce((a,b)=> scores[b]>scores[a]?b:a );
+  const r = RESULTS[finalSegment];
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-name").textContent = r.name;
+  document.getElementById("r-tag").textContent = r.tag;
+  document.getElementById("r-list").innerHTML = r.list.map(li=>`<li>${li}</li>`).join("");
+  show("screen-result");
+}
+
+function submitLead(){
+  const name = document.getElementById("f-name").value.trim();
+  const contact = document.getElementById("f-contact").value.trim();
+  if(!name || !contact){
+    alert("Заполните, пожалуйста, имя и контакт — иначе мы не сможем вам написать 🙂");
+    return;
+  }
+
+  const lead = {
+    name,
+    contact,
+    course: RESULTS[finalSegment].name,
+    segment: finalSegment,
+    scores: {...scores},
+    date: new Date().toISOString()
+  };
+
+  /* ==========================================================
+     ТОЧКА ИНТЕГРАЦИИ ДЛЯ СЕРГЕЯ:
+     здесь отправляем лида в CRM / Google Sheets / Telegram-бота.
+     Пример через webhook (заменить URL на свой):
+
+     fetch("https://ВАШ-WEBHOOK-URL", {
+       method: "POST",
+       headers: {"Content-Type":"application/json"},
+       body: JSON.stringify(lead)
+     });
+     ========================================================== */
+  console.log("Новый лид:", lead);
+
+  show("screen-success");
+}
+
+function restart(){
+  show("screen-start");
+}
+</script>
+</body>
+</html>
